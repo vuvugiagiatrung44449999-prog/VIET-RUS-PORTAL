@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#FFFBF5"/>
+<title>VietRus Export Bridge — экспорт Вьетнам ↔ Россия</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']},colors:{cream:'#FFFBF5',turq:'#14B8A6',orange:'#F97316',emerald:'#10B981',sunny:'#FBBF24'},animation:{fade:'fadeIn .5s ease',slide:'slideUp .5s ease'},keyframes:{fadeIn:{from:{opacity:0},to:{opacity:1}},slideUp:{from:{opacity:0,transform:'translateY(16px)'},to:{opacity:1,transform:'translateY(0)'}}}}}}
+</script>
+<style>
+[x-cloak]{display:none!important}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.card-lift{transition:transform .25s,box-shadow .25s}
+.card-lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(15,23,42,.12)}
+.nav-on{background:linear-gradient(135deg,#14B8A6,#10B981);color:#fff}
+.btn-primary{background:linear-gradient(135deg,#F97316,#FBBF24);color:#1c1917}
+.btn-turq{background:linear-gradient(135deg,#14B8A6,#2DD4BF);color:#fff}
+.btn-home{background:linear-gradient(135deg,#10B981,#14B8A6);color:#fff}
+.hero-pattern{background-image:radial-gradient(circle at 20% 80%,rgba(20,184,166,.15),transparent 40%),radial-gradient(circle at 80% 20%,rgba(249,115,22,.12),transparent 35%)}
+</style>
+</head>
+<body class="bg-cream text-stone-800 antialiased" x-data="app()" x-init="init()" @keydown.escape.window="closeModals()">
+
+<header class="sticky top-0 z-50 bg-cream/90 backdrop-blur-xl border-b border-stone-200/80 shadow-sm">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="flex items-center justify-between h-16 gap-3">
+<button @click="go('home')" class="flex items-center gap-2.5 group shrink-0">
+<img src="https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?w=80&h=80&fit=crop" alt="" class="w-10 h-10 rounded-xl object-cover ring-2 ring-turq/40 group-hover:scale-105 transition"/>
+<div class="hidden sm:block text-left"><div class="font-extrabold text-stone-900 text-sm">VietRus Export Bridge</div><div class="text-[10px] text-turq font-semibold">Вьетнам ↔ Россия / СНГ</div></div>
+</button>
+<nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+<template x-for="item in navItems" :key="item.id">
+<button @click="go(item.id)" :class="view===item.id?'nav-on shadow-md':'text-stone-600 hover:bg-stone-100'" class="px-3 py-2 rounded-full transition" x-text="item.label"></button>
+</template>
+</nav>
+<div class="flex items-center gap-2">
+<button @click="openChat()" class="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm rounded-full border-2 border-turq/30 text-turq font-semibold hover:bg-turq/10 transition"><i data-lucide="headphones" class="w-4 h-4"></i> Консультация</button>
+<template x-if="!loggedIn">
+<button @click="openAuth('login')" class="hidden sm:block px-3 py-2 text-sm font-semibold text-stone-600">Войти</button>
+<button @click="openAuth('register')" class="hidden sm:block px-3 py-2 text-sm font-semibold rounded-full border-2 border-orange/40 text-orange">Зарегистрироваться</button>
+<button @click="openAuth('register')" class="px-4 py-2 text-sm rounded-full btn-primary font-bold shadow-lg shadow-orange/25">Начать бесплатно</button>
+</template>
+<template x-if="loggedIn">
+<button @click="go('dashboard')" class="flex items-center gap-2 px-3 py-2 rounded-full bg-white border-2 border-emerald/30 shadow-sm font-semibold text-sm">
+<span class="w-8 h-8 rounded-full bg-gradient-to-br from-turq to-emerald text-white flex items-center justify-center text-xs font-bold" x-text="user.initials"></span>
+<span class="hidden sm:inline">Личный кабинет</span>
+</button>
+</template>
+<button @click="mobileMenu=!mobileMenu" class="lg:hidden p-2 rounded-xl bg-stone-100"><i data-lucide="menu" class="w-5 h-5"></i></button>
+</div>
+</div>
+<div x-show="mobileMenu" x-cloak class="lg:hidden pb-4 grid grid-cols-2 gap-2">
+<template x-for="item in navItems" :key="'m'+item.id">
+<button @click="go(item.id);mobileMenu=false" class="px-3 py-2.5 rounded-xl text-left text-sm font-medium bg-white border border-stone-200" x-text="item.label"></button>
+</template>
+</div>
+</div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-32 lg:pb-12">
+
+<!-- HOME -->
+<section x-show="view==='home'" x-cloak class="animate-slide space-y-16">
+<div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-turq/10 hero-pattern">
+<img src="https://images.unsplash.com/photo-1583417319070-4a6811a8ae49?w=1600&q=80" alt="Вьетнамский экспорт" class="absolute inset-0 w-full h-full object-cover"/>
+<div class="absolute inset-0 bg-gradient-to-r from-stone-900/85 via-stone-900/60 to-stone-900/30"></div>
+<div class="relative z-10 p-8 md:p-14 lg:p-16 grid lg:grid-cols-2 gap-10 items-center">
+<div>
+<span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-turq/20 text-turq border border-turq/30 text-xs font-bold mb-6">🌏 B2B-платформа нового поколения</span>
+<h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-[1.05] tracking-tight mb-6">Ваш энергичный мост на рынок России и СНГ</h1>
+<p class="text-lg text-stone-200 mb-8 max-w-xl">VietRus Export Bridge объединяет вьетнамских производителей с российскими покупателями: от первой идеи до сделки — с документами, логистикой и живой поддержкой экспертов.</p>
+<div class="flex flex-wrap gap-4">
+<button @click="openAuth('register')" class="px-8 py-4 rounded-2xl btn-primary font-bold text-lg shadow-xl">Начать бесплатно →</button>
+<button @click="openChat()" class="px-8 py-4 rounded-2xl bg-white/15 backdrop-blur border-2 border-white/40 text-white font-bold hover:bg-white/25 transition">Получить консультацию</button>
+</div>
+</div>
+<div class="hidden lg:block">
+<img src="https://images.unsplash.com/photo-1607340080503-893a9c15af08?w=700&q=80" alt="Торговля" class="rounded-3xl shadow-2xl ring-4 ring-white/20"/>
+</div>
+</div>
+</div>
+
+<div class="grid sm:grid-cols-3 gap-5">
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100 card-lift text-center"><div class="text-3xl font-extrabold text-turq">$405 млрд</div><p class="text-stone-500 text-sm mt-2">экспорт Вьетнама — огромный потенциал</p></div>
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100 card-lift text-center"><div class="text-3xl font-extrabold text-orange">$4,77 млрд</div><p class="text-stone-500 text-sm mt-2">торговля Россия — Вьетнам растёт</p></div>
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100 card-lift text-center"><div class="text-3xl font-extrabold text-emerald">1,5 млн+</div><p class="text-stone-500 text-sm mt-2">предпринимателей на МСП.РФ</p></div>
+</div>
+
+<div class="text-center max-w-3xl mx-auto">
+<p class="text-stone-600 leading-relaxed">Международная торговля кажется сложной — язык, сертификаты, поиск партнёра, логистика. Мы превращаем хаос в понятный маршрут с измеримой пользой на каждом шаге.</p>
+</div>
+
+<div class="grid md:grid-cols-2 gap-8">
+<div class="bg-white rounded-3xl p-8 shadow-lg border-l-4 border-orange">
+<h3 class="text-xl font-bold text-stone-900 mb-4">Барьеры, которые тормозят рост</h3>
+<ul class="space-y-3 text-stone-600 text-sm">
+<li class="flex gap-3"><span class="text-orange font-bold">✕</span>Нет доступа к проверенным российским покупателям</li>
+<li class="flex gap-3"><span class="text-orange font-bold">✕</span>Языковой разрыв и непонятные требования ЕАЭС</li>
+<li class="flex gap-3"><span class="text-orange font-bold">✕</span>Риски в платежах, качестве и сроках доставки</li>
+<li class="flex gap-3"><span class="text-orange font-bold">✕</span>Дорогой «холодный старт» без наставника</li>
+</ul>
+</div>
+<div class="bg-gradient-to-br from-turq/10 to-emerald/10 rounded-3xl p-8 shadow-lg border-l-4 border-emerald">
+<h3 class="text-xl font-bold text-stone-900 mb-4">Ценность VietRus Export Bridge</h3>
+<ul class="space-y-3 text-stone-700 text-sm">
+<li class="flex gap-3"><span class="text-emerald font-bold">✓</span>Живой гид и обучение — не сухая теория</li>
+<li class="flex gap-3"><span class="text-emerald font-bold">✓</span>Проверенные партнёры и B2B-витрина</li>
+<li class="flex gap-3"><span class="text-emerald font-bold">✓</span>Комплаенс, калькулятор, госсервисы в одном окне</li>
+<li class="flex gap-3"><span class="text-emerald font-bold">✓</span>Эксперты онлайн — ответы за минуты, не недели</li>
+</ul>
+</div>
+</div>
+
+<div>
+<p class="text-center text-stone-600 max-w-2xl mx-auto mb-8 leading-relaxed">Платформа собрана как цельный маршрут: от подготовки компании до первой поставки. Каждый раздел решает конкретную бизнес-задачу — без лишней бюрократии в интерфейсе.</p>
+<h2 class="text-2xl md:text-3xl font-extrabold text-center text-stone-900 mb-8">Что вы получаете на платформе</h2>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<template x-for="s in services" :key="s.id">
+<button @click="go(s.id)" class="card-lift text-left bg-white rounded-3xl p-6 border border-stone-100 shadow-md group">
+<div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4" :class="s.bg"><i :data-lucide="s.icon" class="w-6 h-6" :class="s.ic"></i></div>
+<h3 class="font-bold text-stone-900 mb-2 group-hover:text-turq transition" x-text="s.title"></h3>
+<p class="text-xs text-stone-500 leading-relaxed" x-text="s.desc"></p>
+</button>
+</template>
+</div>
+<button @click="go('services')" class="mt-8 mx-auto flex items-center gap-2 px-8 py-4 rounded-2xl btn-turq font-bold shadow-lg">Исследовать все возможности →</button>
+</div>
+
+<div class="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-stone-100">
+<p class="text-stone-600 text-center max-w-2xl mx-auto mb-8 leading-relaxed">Нам доверяют производители и покупатели из разных отраслей — от кофе и агропродукта до электроники и ремёсел. Вместе мы строим устойчивые цепочки поставок.</p>
+<h3 class="text-center font-extrabold text-xl mb-8 text-stone-900">Партнёры экосистемы по отраслям</h3>
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+<template x-for="logo in partnerLogos" :key="logo.name">
+<div class="flex flex-col items-center justify-center p-4 rounded-2xl bg-stone-50 border border-stone-100 hover:border-turq/40 hover:shadow-md transition text-center">
+<span class="text-2xl mb-2" x-text="logo.emoji"></span>
+<span class="text-xs font-bold text-stone-700" x-text="logo.name"></span>
+<span class="text-[10px] text-stone-400 mt-1" x-text="logo.sector"></span>
+</div>
+</template>
+</div>
+</div>
+
+<div class="flex flex-wrap justify-center gap-4">
+<button @click="go('guide')" class="px-6 py-3 rounded-2xl btn-turq font-bold shadow-lg">Начать с гида по экспорту →</button>
+<button @click="go('home')" class="px-6 py-3 rounded-2xl bg-white border-2 border-stone-200 font-semibold text-stone-600">Вернуться на главную</button>
+</div>
+</section>
+
+<!-- SERVICES OVERVIEW -->
+<section x-show="view==='services'" x-cloak class="animate-slide space-y-8">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Каждый инструмент платформы закрывает реальный этап экспорта: подготовка, compliance, поиск партнёра, расчёт экономики, обучение и выход на рынок. Выбирайте нужный раздел — и двигайтесь вперёд уверенно.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Все возможности платформы</h2>
+<div class="space-y-4">
+<template x-for="s in services" :key="'f'+s.id">
+<div class="flex flex-col md:flex-row md:items-center gap-6 bg-white rounded-3xl p-6 shadow-lg border border-stone-100 card-lift">
+<div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" :class="s.bg"><i :data-lucide="s.icon" class="w-7 h-7" :class="s.ic"></i></div>
+<div class="flex-1"><h3 class="text-xl font-bold" x-text="s.title"></h3><p class="text-stone-500 text-sm mt-1" x-text="s.long"></p></div>
+<button @click="go(s.id)" class="shrink-0 px-6 py-3 rounded-2xl btn-primary font-bold">Открыть →</button>
+</div>
+</template>
+</div>
+<div class="flex flex-wrap gap-4 pt-6">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold shadow-md">← Вернуться на главную</button>
+<button @click="go('guide')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Гид →</button>
+</div>
+</section>
+
+<!-- GUIDE -->
+<section x-show="view==='guide'" x-cloak class="animate-slide space-y-10">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Экспорт — это путь, а не один документ. Наш гид сочетает практические шаги, истории реальных компаний и подсказки экспертов, чтобы вы чувствовали поддержку на каждом этапе — от Хошимина до склада в России.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Гид по экспорту в Россию</h2>
+
+<div class="grid md:grid-cols-3 gap-6">
+<div class="md:col-span-2 bg-gradient-to-br from-orange/10 to-sunny/10 rounded-3xl p-8 border border-orange/20">
+<div class="flex items-start gap-4">
+<img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-white" alt=""/>
+<div>
+<p class="text-xs font-bold text-orange uppercase tracking-wider">История успеха</p>
+<h3 class="font-bold text-lg">Mekong Coffee — первая партия в Москву за 90 дней</h3>
+<p class="text-sm text-stone-600 mt-2">«Мы боялись ТН ВЭД и маркировки. Платформа дала чек-лист и эксперта — сэкономили 3 месяца и $12 000 на ошибках.» — Nguyen Thi Lan, CEO</p>
+</div>
+</div>
+</div>
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100">
+<p class="text-xs font-bold text-turq uppercase">Инсайт недели</p>
+<p class="text-sm text-stone-600 mt-2">70% задержек на таможне — из-за неверного кода или сертификата. Проверяйте compliance до подписания контракта.</p>
+</div>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<template x-for="tip in guideTips" :key="tip.t">
+<div class="bg-white rounded-2xl p-5 shadow-md border border-stone-100 card-lift">
+<i :data-lucide="tip.icon" class="w-8 h-8 text-turq mb-3"></i>
+<h4 class="font-bold text-sm mb-1" x-text="tip.t"></h4>
+<p class="text-xs text-stone-500" x-text="tip.d"></p>
+</div>
+</template>
+</div>
+
+<div class="bg-white rounded-3xl p-8 shadow-xl border border-stone-100">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-bold text-lg">Ваш маршрут — 8 ключевых этапов</h3>
+<span class="text-2xl font-extrabold text-turq" x-text="guideProgress+'%'"></span>
+</div>
+<div class="h-3 rounded-full bg-stone-100 mb-8 overflow-hidden"><div class="h-full bg-gradient-to-r from-turq to-emerald transition-all duration-700" :style="'width:'+guideProgress+'%'"></div></div>
+<div class="space-y-4">
+<template x-for="(step,idx) in guideSteps" :key="idx">
+<label class="flex gap-4 p-5 rounded-2xl border-2 cursor-pointer transition card-lift" :class="step.done?'border-emerald bg-emerald/5':'border-stone-100 hover:border-turq/30'">
+<input type="checkbox" x-model="step.done" @change="saveGuide()" class="w-5 h-5 rounded accent-teal-600 mt-1"/>
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-stone-100" x-text="'Шаг '+(idx+1)"></span>
+<span x-show="step.done" class="text-xs text-emerald font-bold">Готово!</span>
+</div>
+<div class="font-bold" x-text="step.title"></div>
+<p class="text-sm text-stone-500 mt-1" x-text="step.desc"></p>
+<p class="text-xs text-turq mt-2 font-medium" x-text="step.story"></p>
+</div>
+<i :data-lucide="step.icon" class="w-6 h-6 text-stone-300 shrink-0"></i>
+</label>
+</template>
+</div>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('compliance')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Комплаенс →</button>
+</div>
+</section>
+
+<!-- COMPLIANCE -->
+<section x-show="view==='compliance'" x-cloak class="animate-slide space-y-8">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Правильный код ТН ВЭД — основа спокойной таможни. Мы показываем пошлины, требования ТР ЕАЭС, ГОСТ и маркировку «Честный ЗНАК», чтобы вы закладывали реальные затраты в цену ещё до сделки.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Комплаенс и код ТН ВЭД</h2>
+<div class="flex flex-col sm:flex-row gap-3">
+<input x-model="tnvedQuery" @keydown.enter="searchTnved()" placeholder="Введите код: 6109, 0901, 0804..." class="flex-1 px-5 py-4 rounded-2xl border-2 border-stone-200 bg-white focus:border-turq outline-none font-medium"/>
+<button @click="searchTnved()" class="px-8 py-4 rounded-2xl btn-turq font-bold shadow-lg flex items-center justify-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Проверить</button>
+</div>
+<div class="flex flex-wrap gap-2">
+<template x-for="s in ['6109','0901','0804','9403']"><button @click="tnvedQuery=s;searchTnved()" class="px-4 py-2 rounded-full bg-white border border-stone-200 text-sm font-semibold hover:border-turq" x-text="s"></button></template>
+</div>
+<div x-show="tnvedResult" x-cloak class="bg-white rounded-3xl p-8 shadow-xl border-2 border-turq/20 animate-slide">
+<div class="flex flex-wrap justify-between gap-4 mb-6">
+<div><span class="text-4xl font-extrabold text-turq" x-text="tnvedResult.code"></span><h3 class="text-xl font-bold mt-2" x-text="tnvedResult.name"></h3></div>
+<span class="px-4 py-2 rounded-full text-sm font-bold h-fit" :class="tnvedResult.risk==='high'?'bg-orange/15 text-orange':'bg-emerald/15 text-emerald'" x-text="tnvedResult.riskLabel"></span>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div class="p-4 rounded-2xl bg-stone-50"><div class="text-xs text-stone-500">Пошлина</div><div class="font-bold text-lg" x-text="tnvedResult.duty"></div></div>
+<div class="p-4 rounded-2xl bg-stone-50"><div class="text-xs text-stone-500">НДС</div><div class="font-bold text-lg" x-text="tnvedResult.vat"></div></div>
+<div class="p-4 rounded-2xl bg-stone-50"><div class="text-xs text-stone-500">ГОСТ / ТР ЕАЭС</div><div class="font-bold text-sm" x-text="tnvedResult.tr"></div></div>
+<div class="p-4 rounded-2xl bg-stone-50"><div class="text-xs text-stone-500">Честный ЗНАК</div><div class="font-bold text-sm" x-text="tnvedResult.mark"></div></div>
+</div>
+<ul class="space-y-2 text-sm text-stone-600"><template x-for="n in tnvedResult.notes" :key="n"><li class="flex gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-emerald shrink-0"></i><span x-text="n"></span></li></template></ul>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('partners')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Партнёры →</button>
+</div>
+</section>
+
+<!-- PARTNERS -->
+<section x-show="view==='partners'" x-cloak class="animate-slide space-y-8">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Надёжный партнёр важнее низкой цены. Мы показываем верифицированных покупателей из России и экспортёров из Вьетнама — с рейтингом, отраслью и быстрым запросом на сотрудничество.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Умный поиск партнёров</h2>
+<div class="grid lg:grid-cols-4 gap-6">
+<aside class="space-y-4">
+<input x-model="partnerSearch" placeholder="Поиск компании..." class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 bg-white"/>
+<div class="bg-white rounded-2xl p-5 shadow-md border border-stone-100 space-y-4 text-sm">
+<select x-model="partnerFilter.type" class="w-full px-3 py-2 rounded-xl border border-stone-200"><option value="all">Все типы</option><option value="buyer">Покупатель (РФ)</option><option value="supplier">Поставщик (VN)</option></select>
+<select x-model="partnerFilter.sector" class="w-full px-3 py-2 rounded-xl border border-stone-200"><option value="all">Все отрасли</option><option>Агро</option><option>Текстиль</option><option>Кофе</option><option>Ремёсла</option></select>
+<label class="flex items-center gap-2 font-medium"><input type="checkbox" x-model="partnerFilter.verified" class="accent-teal-600"/> Только проверенные</label>
+</div>
+</aside>
+<div class="lg:col-span-3 grid sm:grid-cols-2 gap-5">
+<template x-for="p in filteredPartners" :key="p.id">
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100 card-lift">
+<img :src="p.img" class="w-full h-32 object-cover rounded-2xl mb-4" alt=""/>
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-bold" x-text="p.name"></h3>
+<span x-show="p.verified" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald/15 text-emerald font-bold">Verified</span>
+</div>
+<p class="text-xs text-stone-500" x-text="p.location"></p>
+<p class="text-sm text-stone-600 my-2" x-text="p.sector"></p>
+<div class="flex items-center gap-1 text-sunny text-sm mb-4"><i data-lucide="star" class="w-4 h-4 fill-current"></i><span x-text="p.rating"></span></div>
+<button @click="sendPartnerRequest(p)" class="w-full py-3 rounded-2xl btn-turq font-bold">Отправить запрос</button>
+</div>
+</template>
+</div>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('calc')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Калькулятор →</button>
+</div>
+</section>
+
+<!-- CALCULATOR -->
+<section x-show="view==='calc'" x-cloak class="animate-slide space-y-8 max-w-2xl mx-auto">
+<p class="text-stone-600 leading-relaxed">Просчитайте ориентировочную стоимость поставки до переговоров: пошлина, НДС и логистика по морю, ж/д или авиа — и принимайте решения на цифрах, а не на догадках.</p>
+<h2 class="text-3xl font-extrabold text-stone-900 text-center">Калькулятор логистики и пошлин</h2>
+<div class="bg-white rounded-3xl p-8 shadow-xl border border-stone-100 space-y-5">
+<label class="block text-sm font-semibold text-stone-600">Код ТН ВЭД</label>
+<input x-model="calc.tnved" class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200"/>
+<label class="block text-sm font-semibold text-stone-600">Объём партии (USD): <span class="text-turq" x-text="'$'+calc.volume.toLocaleString()"></span></label>
+<input x-model.number="calc.volume" type="range" min="5000" max="500000" step="5000" class="w-full accent-teal-500"/>
+<select x-model="calc.logistics" class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200">
+<option value="sea">🚢 Море (Хайфон → Владивосток)</option>
+<option value="rail">🚂 Ж/Д контейнер</option>
+<option value="air">✈️ Авиа экспресс</option>
+</select>
+<button @click="runCalc()" class="w-full py-4 rounded-2xl btn-primary font-bold text-lg shadow-lg">Рассчитать</button>
+<div x-show="calcResult" x-cloak class="p-6 rounded-2xl bg-gradient-to-br from-turq/10 to-emerald/10 border border-turq/20">
+<div class="grid grid-cols-2 gap-4 text-sm mb-4">
+<div><span class="text-stone-500">Пошлина</span><div class="font-bold" x-text="calcResult.duty"></div></div>
+<div><span class="text-stone-500">НДС</span><div class="font-bold" x-text="calcResult.vat"></div></div>
+<div><span class="text-stone-500">Логистика</span><div class="font-bold" x-text="calcResult.log"></div></div>
+<div><span class="text-stone-500">Срок</span><div class="font-bold" x-text="calcResult.days"></div></div>
+</div>
+<div class="flex justify-between items-center pt-4 border-t border-turq/20">
+<span class="font-semibold">Итого (ориентир)</span>
+<span class="text-2xl font-extrabold text-orange" x-text="calcResult.total"></span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-4 justify-center">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('edu')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Обучение →</button>
+</div>
+</section>
+
+<!-- EDUCATION -->
+<section x-show="view==='edu'" x-cloak class="animate-slide space-y-10">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Знания, которые окупаются с первой сделки. Платные уроки от практиков международной торговли — без воды: контракты, ТН ВЭД, переговоры и логистика в формате, удобном для занятых МСП.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Обучение для экспортёров</h2>
+<div class="grid md:grid-cols-2 gap-6">
+<template x-for="lesson in paidLessons" :key="lesson.id">
+<div class="bg-white rounded-3xl overflow-hidden shadow-xl border border-stone-100 card-lift relative">
+<img :src="lesson.img" class="w-full h-44 object-cover" alt=""/>
+<div class="absolute top-4 right-4 w-10 h-10 rounded-full bg-stone-900/70 flex items-center justify-center backdrop-blur">
+<i data-lucide="lock" class="w-5 h-5 text-white"></i>
+</div>
+<div class="p-6">
+<span class="text-xs font-bold text-orange uppercase" x-text="lesson.tag"></span>
+<h3 class="font-bold text-lg mt-2 mb-2" x-text="lesson.title"></h3>
+<p class="text-sm text-stone-500 mb-4" x-text="lesson.desc"></p>
+<div class="flex items-center justify-between">
+<span class="text-2xl font-extrabold text-stone-900" x-text="lesson.price+' ₽'"></span>
+<button @click="unlockLesson(lesson)" class="px-5 py-2.5 rounded-2xl btn-primary font-bold text-sm shadow-md flex items-center gap-2">
+<i data-lucide="lock" class="w-4 h-4"></i>
+<span x-text="'Разблокировать за '+lesson.price+' ₽'"></span>
+</button>
+</div>
+</div>
+</div>
+</template>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('gov')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Госсервисы →</button>
+</div>
+</section>
+
+<!-- GOV SERVICES -->
+<section x-show="view==='gov'" x-cloak class="animate-slide space-y-10">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Государственные порталы — мощный рычаг для экспортёра. Мы собрали проверенные ссылки: от «Мой Экспорт» РЭЦ до таможни, маркировки и вьетнамского Vietrade — переход в один клик.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">Госсервисы и интеграции</h2>
+<div class="grid sm:grid-cols-2 gap-5">
+<template x-for="g in govServices" :key="g.name">
+<a :href="g.url" target="_blank" rel="noopener noreferrer" class="flex gap-5 p-6 bg-white rounded-3xl shadow-lg border-2 border-stone-100 card-lift hover:border-turq hover:shadow-xl transition group">
+<div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" :class="g.bg"><i :data-lucide="g.icon" class="w-7 h-7 text-white"></i></div>
+<div class="flex-1">
+<div class="font-bold text-lg group-hover:text-turq transition flex items-center gap-2"><span x-text="g.name"></span><i data-lucide="external-link" class="w-4 h-4 opacity-50"></i></div>
+<p class="text-sm text-stone-500 mt-1" x-text="g.desc"></p>
+</div>
+</a>
+</template>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="go('market')" class="px-6 py-3 rounded-2xl btn-turq font-bold">Исследовать дальше: Маркетплейс →</button>
+</div>
+</section>
+
+<!-- MARKETPLACE -->
+<section x-show="view==='market'" x-cloak class="animate-slide space-y-10">
+<p class="text-stone-600 leading-relaxed max-w-3xl">Витрина аутентичной продукции из Вьетнама: от кофе Далат и кешью до драконьего фрукта, специй и ремесленного текстиля. Каждая карточка — с фото, описанием и ориентиром цены для B2B-переговоров.</p>
+<h2 class="text-3xl font-extrabold text-stone-900">B2B-маркетплейс</h2>
+<div class="flex flex-col sm:flex-row gap-3">
+<input x-model="marketSearch" placeholder="Поиск: кофе, кешью, фрукты..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-stone-200 bg-white"/>
+<select x-model="marketCat" class="px-5 py-3 rounded-2xl border-2 border-stone-200 bg-white font-medium">
+<option value="all">Все категории</option><option>Кофе</option><option>Орехи</option><option>Фрукты</option><option>Специи</option><option>Чай</option><option>Кокос</option><option>Текстиль</option>
+</select>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<template x-for="p in filteredProducts" :key="p.id">
+<div class="bg-white rounded-3xl overflow-hidden shadow-xl border border-stone-100 card-lift group">
+<img :src="p.img" :alt="p.name" class="w-full h-52 object-cover group-hover:scale-105 transition duration-500"/>
+<div class="p-5">
+<span class="text-xs font-bold text-turq" x-text="p.cat"></span>
+<h3 class="font-bold text-lg mt-1" x-text="p.name"></h3>
+<p class="text-sm text-stone-500 mt-2 line-clamp-2" x-text="p.desc"></p>
+<p class="text-xs text-stone-400 mt-1" x-text="p.supplier"></p>
+<div class="flex justify-between items-center mt-4">
+<span class="font-extrabold text-orange text-lg" x-text="p.price"></span>
+<button @click="toast('RFQ: '+p.name)" class="px-4 py-2 rounded-xl bg-turq/15 text-turq font-bold text-sm hover:bg-turq hover:text-white transition">Запрос цены</button>
+</div>
+</div>
+</div>
+</template>
+</div>
+<div class="flex flex-wrap gap-4">
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+<button @click="openChat()" class="px-6 py-3 rounded-2xl btn-primary font-bold">Консультация с экспертом →</button>
+</div>
+</section>
+
+<!-- DASHBOARD -->
+<section x-show="view==='dashboard'" x-cloak class="animate-slide space-y-8">
+<p class="text-stone-600">Ваш центр управления экспортом: прогресс, запросы, уведомления и партнёры — всё в одном месте.</p>
+<h2 class="text-3xl font-extrabold">Личный кабинет</h2>
+<p class="text-turq font-semibold" x-text="'Привет, '+user.name+'!'"></p>
+<div class="grid lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 space-y-6">
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100">
+<h3 class="font-bold mb-4 flex items-center gap-2"><i data-lucide="map" class="w-5 h-5 text-turq"></i> Прогресс по гиду</h3>
+<div class="h-3 rounded-full bg-stone-100 mb-2"><div class="h-full bg-gradient-to-r from-turq to-emerald rounded-full" :style="'width:'+guideProgress+'%'"></div></div>
+<p class="text-sm text-stone-500"><span x-text="guideProgress"></span>% завершено</p>
+<button @click="go('guide')" class="mt-3 text-turq font-bold text-sm">Продолжить гид →</button>
+</div>
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100">
+<h3 class="font-bold mb-4">Последние запросы</h3>
+<template x-for="r in recentRequests" :key="r.id">
+<div class="flex justify-between p-4 rounded-2xl bg-stone-50 mb-2 text-sm">
+<div><div class="font-semibold" x-text="r.title"></div><div class="text-stone-400 text-xs" x-text="r.date"></div></div>
+<span class="px-2 py-1 rounded-full text-xs font-bold" :class="r.status==='new'?'bg-turq/15 text-turq':'bg-emerald/15 text-emerald'" x-text="r.statusLabel"></span>
+</div>
+</template>
+</div>
+</div>
+<div class="space-y-6">
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100">
+<h3 class="font-bold mb-4"><i data-lucide="bell" class="w-5 h-5 inline text-orange"></i> Уведомления</h3>
+<template x-for="n in notifications" :key="n.id"><p class="text-sm py-2 border-b border-stone-100 last:border-0" x-text="n.text"></p></template>
+</div>
+<div class="bg-white rounded-3xl p-6 shadow-lg border border-stone-100">
+<h3 class="font-bold mb-4">Мои партнёры</h3>
+<template x-for="mp in myPartners" :key="mp"><p class="text-sm py-2 font-medium" x-text="mp"></p></template>
+</div>
+</div>
+</div>
+<button @click="go('home')" class="px-6 py-3 rounded-2xl btn-home font-bold">← Вернуться на главную</button>
+</section>
+
+</main>
+
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-stone-200 shadow-lg pb-safe">
+<div class="grid grid-cols-5 h-16 max-w-lg mx-auto">
+<template x-for="item in mobileNav" :key="'mb'+item.id">
+<button @click="go(item.id)" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold" :class="view===item.id?'text-turq':'text-stone-400'">
+<i :data-lucide="item.icon" class="w-5 h-5"></i><span x-text="item.label"></span>
+</button>
+</template>
+</div>
+</nav>
+
+<footer class="max-w-7xl mx-auto px-6 py-12 text-center text-sm text-stone-500 border-t border-stone-200 mt-8">
+<p class="font-bold text-stone-800 mb-2">VietRus Export Bridge</p>
+<p>Цифровой мост для экспорта Вьетнам ↔ Россия / СНГ • Демо-прототип</p>
+<button @click="go('home')" class="mt-6 px-6 py-3 rounded-2xl btn-home font-bold text-sm">Вернуться на главную</button>
+</footer>
+
+<!-- AUTH -->
+<div x-show="authOpen" x-cloak class="fixed inset-0 z-[70] flex items-center justify-center p-4">
+<div class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm" @click="authOpen=false"></div>
+<div class="relative w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl animate-slide" @click.stop>
+<button @click="authOpen=false" class="absolute top-4 right-4 text-stone-400 hover:text-stone-800"><i data-lucide="x" class="w-6 h-6"></i></button>
+<h3 class="text-2xl font-extrabold" x-text="authMode==='login'?'Вход':'Регистрация'"></h3>
+<p class="text-stone-500 text-sm mb-6">VietRus Export Bridge</p>
+<div class="grid grid-cols-2 gap-2 mb-5">
+<button @click="accountType='vn'" :class="accountType==='vn'?'btn-turq shadow-md':'bg-stone-100 text-stone-600'" class="py-3 rounded-2xl text-sm font-bold transition">Вьетнамское МСП</button>
+<button @click="accountType='ru'" :class="accountType==='ru'?'btn-turq shadow-md':'bg-stone-100 text-stone-600'" class="py-3 rounded-2xl text-sm font-bold transition">Российский покупатель</button>
+</div>
+<input type="email" x-model="authEmail" placeholder="Email" class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 mb-4"/>
+<button @click="doAuth()" class="w-full py-4 rounded-2xl btn-primary font-bold mb-3">Продолжить</button>
+<button @click="doAuth(true)" class="w-full py-3 rounded-2xl border-2 border-stone-200 font-semibold flex items-center justify-center gap-2">Google</button>
+</div>
+</div>
+
+<!-- CHAT -->
+<div x-show="chatOpen" x-cloak class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
+<div class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm" @click="chatOpen=false"></div>
+<div class="relative w-full sm:max-w-lg h-[85vh] sm:h-[580px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col" @click.stop>
+<div class="p-5 border-b border-stone-100 flex items-center gap-3 bg-gradient-to-r from-turq/10 to-emerald/10 rounded-t-3xl">
+<img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover ring-2 ring-turq" alt=""/>
+<div class="flex-1"><div class="font-bold">Эксперт VietRus</div><div class="text-xs text-emerald font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald animate-pulse"></span> Онлайн • Консультации</div></div>
+<button @click="chatOpen=false"><i data-lucide="x" class="w-5 h-5 text-stone-400"></i></button>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-3" id="chatBox">
+<template x-for="msg in chatMessages" :key="msg.id">
+<div :class="msg.from==='user'?'flex justify-end':'flex justify-start'">
+<div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm" :class="msg.from==='user'?'bg-turq text-white rounded-br-md':'bg-stone-100 text-stone-700 rounded-bl-md'" x-text="msg.text"></div>
+</div>
+</template>
+</div>
+<div class="p-4 border-t flex gap-2">
+<input x-model="chatInput" @keydown.enter="sendChat()" placeholder="Ваш вопрос..." class="flex-1 px-4 py-3 rounded-2xl border-2 border-stone-200"/>
+<button @click="sendChat()" class="p-3 rounded-2xl btn-turq"><i data-lucide="send" class="w-5 h-5"></i></button>
+</div>
+</div>
+</div>
+
+<div x-show="toastMsg" x-transition class="fixed bottom-28 lg:bottom-8 left-1/2 -translate-x-1/2 z-[80] px-6 py-3 rounded-2xl bg-stone-900 text-white text-sm font-medium shadow-xl" x-text="toastMsg"></div>
+
+<script>
+function app(){
+return{
+view:'home',loggedIn:false,authOpen:false,authMode:'login',authEmail:'',accountType:'vn',
+chatOpen:false,chatInput:'',chatMessages:[{id:1,from:'expert',text:'Здравствуйте! Помогу с экспортом Вьетнам → Россия. С чего начнём?'}],
+mobileMenu:false,toastMsg:'',user:{name:'',initials:'VR'},
+tnvedQuery:'',tnvedResult:null,partnerSearch:'',partnerFilter:{type:'all',sector:'all',verified:false},
+marketSearch:'',marketCat:'all',calc:{tnved:'0901',volume:50000,logistics:'sea'},calcResult:null,
+navItems:[
+{id:'home',label:'Главная'},{id:'services',label:'Возможности'},{id:'partners',label:'Партнёры'},
+{id:'calc',label:'Калькулятор'},{id:'edu',label:'Обучение'},{id:'market',label:'Маркетплейс'},{id:'gov',label:'Госсервисы'}
+],
+mobileNav:[
+{id:'home',label:'Главная',icon:'home'},{id:'services',label:'Сервисы',icon:'layers'},
+{id:'partners',label:'Партнёры',icon:'users'},{id:'market',label:'Витрина',icon:'store'},{id:'dashboard',label:'Кабинет',icon:'user'}
+],
+services:[
+{id:'guide',title:'Гид по экспорту',desc:'Маршрут от идеи до первой отгрузки',long:'Storytelling, чек-лист и истории успеха для уверенного старта.',icon:'map',bg:'bg-orange/15',ic:'text-orange'},
+{id:'compliance',title:'Комплаенс и ТН ВЭД',desc:'ГОСТ, ТР ЕАЭС, Честный ЗНАК',long:'Проверка кодов, пошлин и маркировки до сделки.',icon:'file-search',bg:'bg-turq/15',ic:'text-turq'},
+{id:'partners',title:'Поиск партнёров',desc:'Верифицированные B2B-контакты',long:'Покупатели из РФ и экспортёры из Вьетнама с рейтингом.',icon:'users',bg:'bg-emerald/15',ic:'text-emerald'},
+{id:'calc',title:'Калькулятор',desc:'Пошлины и логистика',long:'Море, ж/д или авиа — ориентир полной стоимости.',icon:'calculator',bg:'bg-sunny/20',ic:'text-amber-600'},
+{id:'edu',title:'Обучение',desc:'Платные практические уроки',long:'4 курса от экспертов с разблокировкой доступа.',icon:'graduation-cap',bg:'bg-orange/15',ic:'text-orange'},
+{id:'gov',title:'Госсервисы',desc:'РЭЦ, ФТС, МСП.РФ и др.',long:'Прямые ссылки на официальные порталы.',icon:'landmark',bg:'bg-stone-200',ic:'text-stone-600'},
+{id:'consult',title:'Консультации',desc:'Чат с экспертом',long:'Ответы в реальном времени по вашей нише.',icon:'message-circle',bg:'bg-turq/15',ic:'text-turq'},
+{id:'market',title:'Маркетплейс',desc:'Витрина из Вьетнама',long:'Кофе, фрукты, специи, текстиль — с фото и RFQ.',icon:'store',bg:'bg-emerald/15',ic:'text-emerald'}
+],
+partnerLogos:[
+{emoji:'🌾',name:'Agro Mekong',sector:'Агро'},{emoji:'☕',name:'Dalat Coffee',sector:'Кофе'},
+{emoji:'📱',name:'VN Tech',sector:'Электроника'},{emoji:'👗',name:'Silk Road Textile',sector:'Текстиль'},
+{emoji:'🥥',name:'Coco Vietnam',sector:'Пищевая'},{emoji:'🎨',name:'Craft Hanoi',sector:'Ремёсла'},
+{emoji:'🚢',name:'Pacific Logistics',sector:'Логистика'},{emoji:'🍵',name:'Lotus Tea Co',sector:'Чай'},
+{emoji:'⚡',name:'Green Energy VN',sector:'Энергетика'},{emoji:'🪵',name:'Bamboo Home',sector:'Мебель'},
+{emoji:'💊',name:'Herbal Asia',sector:'Фарма'},{emoji:'🔩',name:'Steel Components',sector:'Промышленность'}
+],
+guideTips:[
+{t:'Выберите нишу с спросом',d:'Кофе, орехи и тропические фрукты — топ запросов из РФ.',icon:'target'},
+{t:'Считайте landed cost',d:'Пошлина + логистика = ваша реальная маржа.',icon:'calculator'},
+{t:'Говорите на языке покупателя',d:'Карточки товара на русском повышают конверсию RFQ.',icon:'languages'},
+{t:'Верификация = доверие',d:'Проверенный профиль получает в 3× больше откликов.',icon:'shield-check'}
+],
+guideSteps:[
+{title:'Оценка экспортной готовности',desc:'Производство, качество, объёмы.',story:'Компания из Далата удвоила мощности после аудита за 2 недели.',icon:'clipboard-check',done:false},
+{title:'Выбор товарной ниши',desc:'Агро, текстиль, ремёсла.',story:'Кешью из Биньдинь — стабильный спрос в Москве и СПб.',icon:'package',done:false},
+{title:'ТН ВЭД и комплаенс',desc:'ГОСТ, ТР ЕАЭС, маркировка.',story:'Неверный код задержал партию на 11 дней — мы это предотвращаем.',icon:'file-search',done:false},
+{title:'Регистрация на платформе',desc:'Профиль компании на русском.',story:'Профиль за 20 минут — и вы в каталоге для покупателей.',icon:'user-plus',done:false},
+{title:'Верификация документов',desc:'Юр. данные и сертификаты.',story:'Verified-статус открыл RFQ от федерального ритейла.',icon:'shield-check',done:false},
+{title:'Размещение в каталоге',desc:'Фото, спецификации, MOQ.',story:'Профессиональные фото подняли отклики на 40%.',icon:'layout-grid',done:false},
+{title:'Поиск покупателя / RFQ',desc:'Переговоры и условия.',story:'Первая сделка кофе — через 6 недель после RFQ.',icon:'handshake',done:false},
+{title:'Логистика и отгрузка',desc:'Таможня и доставка.',story:'Морской маршрут сэкономил 18% vs авиа на пробной партии.',icon:'truck',done:false}
+],
+partners:[
+{id:1,name:'ООО «Кофе-Импорт»',location:'Москва, РФ',sector:'Кофе',type:'buyer',rating:'4.9',verified:true,img:'https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600&q=80'},
+{id:2,name:'Dalat Premium Coffee',location:'Ламдонг, VN',sector:'Кофе',type:'supplier',rating:'5.0',verified:true,img:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2089?w=600&q=80'},
+{id:3,name:'ФруктТорг СНГ',location:'Владивосток, РФ',sector:'Агро',type:'buyer',rating:'4.7',verified:true,img:'https://images.unsplash.com/photo-1619566636852-1f838f29e306?w=600&q=80'},
+{id:4,name:'Saigon Cashew Export',location:'Биньдинь, VN',sector:'Орехи',type:'supplier',rating:'4.8',verified:true,img:'https://images.unsplash.com/photo-1508747703725-719ef14579f0?w=600&q=80'},
+{id:5,name:'Ремесла России',location:'Казань, РФ',sector:'Ремёсла',type:'buyer',rating:'4.6',verified:false,img:'https://images.unsplash.com/photo-1558171813-1c088753b3159?w=600&q=80'}
+],
+paidLessons:[
+{id:1,title:'Первый экспорт в Россию: от А до Я',desc:'Пошаговый план, документы, типичные ошибки МСП и как их избежать за 30 дней.',price:'4 990',tag:'Бестселлер',img:'https://images.unsplash.com/photo-1454165804603-c3d57bc86b40?w=800&q=80'},
+{id:2,title:'ТН ВЭД и маркировка «Честный ЗНАК»',desc:'Практикум по кодам, сертификатам ТР ЕАЭС и маркировке для агро и FMCG.',price:'3 490',tag:'Compliance',img:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&q=80'},
+{id:3,title:'Переговоры с российским покупателем',desc:'Скрипты, incoterms, цена, отсрочка — закрывайте RFQ уверенно.',price:'2 990',tag:'Продажи',img:'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=80'},
+{id:4,title:'Логистика и таможня без сюрпризов',desc:'Маршруты, контейнеры, фитосанитарка, расчёт landed cost.',price:'3 990',tag:'Логистика',img:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&q=80'}
+],
+govServices:[
+{name:'Мой Экспорт (РЭЦ)',desc:'Господдержка экспорта: меры, мероприятия, консультации.',url:'https://myexport.exportcenter.ru/',icon:'building-2',bg:'bg-gradient-to-br from-turq to-emerald'},
+{name:'ФТС России',desc:'Таможенные процедуры, классификатор, электронные сервисы.',url:'https://customs.gov.ru/',icon:'shield',bg:'bg-gradient-to-br from-stone-600 to-stone-800'},
+{name:'МСП.РФ',desc:'Поддержка малого и среднего бизнеса в РФ.',url:'https://xn--l1aae.xn--p1ai/',icon:'briefcase',bg:'bg-gradient-to-br from-orange to-sunny'},
+{name:'Vietrade',desc:'Официальная промоция экспорта Вьетнама.',url:'https://vietrade.gov.vn/en',icon:'globe',bg:'bg-gradient-to-br from-emerald to-turq'},
+{name:'ЕЭК / ТР ЕАЭС',desc:'Технические регламенты Евразийского союза.',url:'https://eec.eaeunion.org/',icon:'file-text',bg:'bg-gradient-to-br from-blue-500 to-turq'},
+{name:'Честный ЗНАК',desc:'Национальная система маркировки товаров.',url:'https://честныйзнак.рф/',icon:'qr-code',bg:'bg-gradient-to-br from-violet-500 to-purple-600'},
+{name:'Центр поддержки экспорта',desc:'Консультации и мероприятия для экспортёров РФ.',url:'https://www.exportcenter.ru/',icon:'landmark',bg:'bg-gradient-to-br from-turq to-cyan-500'},
+{name:'Альта-Софт (ТН ВЭД)',desc:'Справочник кодов и таможенное оформление.',url:'https://www.alta.ru/tamdoc/',icon:'search',bg:'bg-gradient-to-br from-amber-500 to-orange'}
+],
+products:[
+{id:1,name:'Кофе арабика Далат',desc:'Сорт Specialty, обжарка под экспорт, MOQ 500 кг. Плантации Ламдонг.',supplier:'Dalat Premium Coffee',cat:'Кофе',price:'от $8.20/кг',img:'https://images.unsplash.com/photo-1447933605387-fccc9b2d1c7e?w=800&q=80'},
+{id:2,name:'Премиум кешью W320',desc:'Очищенный кешью высший сорт, вакуумная упаковка, сертификаты.',supplier:'Saigon Cashew Export',cat:'Орехи',price:'от $9.50/кг',img:'https://images.unsplash.com/photo-1508747703725-719ef14579f0?w=800&q=80'},
+{id:3,name:'Драконий фрукт (питахайя)',desc:'Свежий и переработанный, сезонные партии, фитосанитарка.',supplier:'Mekong Fruit Co.',cat:'Фрукты',price:'от $2.10/кг',img:'https://images.unsplash.com/photo-1528825871115-3582a5b25279?w=800&q=80'},
+{id:4,name:'Ассорти тропических фруктов',desc:'Манго, лонган, рамбутан — микс для ритейла и HoReCa.',supplier:'Delta Fresh Export',cat:'Фрукты',price:'от $1.80/кг',img:'https://images.unsplash.com/photo-1619566636852-1f838f29e306?w=800&q=80'},
+{id:5,name:'Корица Саigon и специи',desc:'Кассия, кардамон, перец — пряности из Центрального Вьетнама.',supplier:'Spice Route VN',cat:'Специи',price:'от $4.50/кг',img:'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=800&q=80'},
+{id:6,name:'Зелёный чай Тай Нгуен',desc:'Листовой и пакетированный, органический сертификат.',supplier:'Lotus Tea Co.',cat:'Чай',price:'от $6.00/кг',img:'https://images.unsplash.com/photo-1564890369478-c89ca6d9ede9?w=800&q=80'},
+{id:7,name:'Кокосовое масло virgin',desc:'Холодный отжим, бутылки и бочки для пищевой промышленности.',supplier:'Coco Vietnam',cat:'Кокос',price:'от $3.20/л',img:'https://images.unsplash.com/photo-1589924691995-400dc115024d?w=800&q=80'},
+{id:8,name:'Шёлк и ремесленный текстиль',desc:'Традиционное ткачество, эксклюзив для бутиков и отелей.',supplier:'Craft Hanoi',cat:'Текстиль',price:'от $12/м',img:'https://images.unsplash.com/photo-1558171813-1c088753b3159?w=800&q=80'}
+],
+recentRequests:[{id:1,title:'RFQ: кофе Далат 2 т',date:'Сегодня',status:'new',statusLabel:'Новый'},{id:2,title:'Запрос: ФруктТорг СНГ',date:'Вчера',status:'ok',statusLabel:'Ответ получен'}],
+notifications:[{id:1,text:'Верификация: загружен сертификат ISO'},{id:2,text:'Новый RFQ на кешью W320'}],
+myPartners:['ООО «Кофе-Импорт»','Dalat Premium Coffee'],
+get guideProgress(){return Math.round(this.guideSteps.filter(s=>s.done).length/this.guideSteps.length*100)},
+get filteredPartners(){return this.partners.filter(p=>{
+if(this.partnerFilter.type!=='all'&&p.type!==this.partnerFilter.type)return false;
+if(this.partnerFilter.sector!=='all'&&!p.sector.includes(this.partnerFilter.sector))return false;
+if(this.partnerFilter.verified&&!p.verified)return false;
+if(this.partnerSearch&&!p.name.toLowerCase().includes(this.partnerSearch.toLowerCase()))return false;
+return true})},
+get filteredProducts(){return this.products.filter(p=>{
+if(this.marketCat!=='all'&&p.cat!==this.marketCat)return false;
+if(this.marketSearch&&!p.name.toLowerCase().includes(this.marketSearch.toLowerCase())&&!p.desc.toLowerCase().includes(this.marketSearch.toLowerCase()))return false;
+return true})},
+init(){
+const g=localStorage.getItem('vrb_guide');if(g)this.guideSteps=JSON.parse(g);
+const a=localStorage.getItem('vrb_auth');if(a){this.loggedIn=true;this.user=JSON.parse(a)}
+this.$nextTick(()=>lucide.createIcons());
+this.$watch('view',()=>this.$nextTick(()=>lucide.createIcons()));
+},
+go(id){
+if(id==='consult'){this.openChat();return}
+if(id==='dashboard'&&!this.loggedIn){this.openAuth('login');return}
+this.view=id;window.scrollTo({top:0,behavior:'smooth'});
+this.$nextTick(()=>lucide.createIcons());
+},
+openAuth(m){this.authMode=m;this.authOpen=true;this.$nextTick(()=>lucide.createIcons())},
+openChat(){this.chatOpen=true;this.$nextTick(()=>lucide.createIcons())},
+closeModals(){this.authOpen=false;this.chatOpen=false},
+doAuth(g){
+const n=this.accountType==='vn'?'Dalat Premium Coffee':'ООО «Кофе-Импорт»';
+this.user={name:n,initials:n.slice(0,2).toUpperCase()};
+this.loggedIn=true;localStorage.setItem('vrb_auth',JSON.stringify(this.user));
+this.authOpen=false;this.go('dashboard');
+this.toast(g?'Вход через Google':'Добро пожаловать!');
+},
+saveGuide(){localStorage.setItem('vrb_guide',JSON.stringify(this.guideSteps))},
+searchTnved(){
+const db={
+'6109':{code:'6109',name:'Трикотажные изделия',duty:'10%',vat:'20%',tr:'ТР ТС 017/2011',mark:'По категории',risk:'low',riskLabel:'Низкий риск',notes:['Декларация соответствия','Маркировка одежды']},
+'0901':{code:'0901',name:'Кофе жареный',duty:'0–8%',vat:'20%',tr:'ТР ТС 021/2011',mark:'Не требуется',risk:'low',riskLabel:'Низкий риск',notes:['Фитосанитарный сертификат','Анализ кофеина/качества']},
+'0804':{code:'0804',name:'Драконий фрукт, свежий',duty:'5%',vat:'10%',tr:'Фитосанитар',mark:'Меркурий для части SKU',risk:'high',riskLabel:'Сезонный контроль',notes:['Фитосанитарный контроль','Соблюдение холодовой цепи']},
+'9403':{code:'9403',name:'Мебель',duty:'12,5%',vat:'20%',tr:'ТР ТС 025/2012',mark:'Нет',risk:'low',riskLabel:'Средний',notes:['Пожарная безопасность']}
+};
+const k=(this.tnvedQuery||'').replace(/\D/g,'').slice(0,4);
+this.tnvedResult=db[k]||{code:k||'—',name:'Уточните код у эксперта',duty:'—',vat:'20%',tr:'Консультация',mark:'—',risk:'low',riskLabel:'Проверка',notes:['Демо: 0901, 0804, 6109, 9403']};
+this.$nextTick(()=>lucide.createIcons());
+},
+runCalc(){
+const r={sea:{log:.08,days:'28–35 дн.'},rail:{log:.12,days:'18–24 дн.'},air:{log:.22,days:'5–8 дн.'}}[this.calc.logistics];
+const duty=this.calc.volume*.1,vat=(this.calc.volume+duty)*.2,log=this.calc.volume*r.log;
+this.calcResult={duty:'$'+Math.round(duty).toLocaleString(),vat:'$'+Math.round(vat).toLocaleString(),log:'$'+Math.round(log).toLocaleString(),days:r.days,total:'$'+Math.round(this.calc.volume+duty+vat+log).toLocaleString()};
+},
+sendPartnerRequest(p){this.toast('Запрос отправлен: '+p.name)},
+unlockLesson(l){this.toast('Демо: оплата '+l.price+' ₽ — «'+l.title+'»')},
+sendChat(){
+if(!this.chatInput.trim())return;
+this.chatMessages.push({id:Date.now(),from:'user',text:this.chatInput});
+this.chatInput='';
+setTimeout(()=>{
+const reps=['Рекомендую начать с гида и проверки ТН ВЭД — это сэкономит недели.','Для кофе и фруктов важна фитосанитарка — подскажу в калькуляторе.','Откройте маркетплейс — там реальные позиции из Вьетнама для RFQ.'];
+this.chatMessages.push({id:Date.now()+1,from:'expert',text:reps[Math.floor(Math.random()*reps.length)]});
+this.$nextTick(()=>{document.getElementById('chatBox')?.scrollTo(0,9999);lucide.createIcons()});
+},800);
+},
+toast(m){this.toastMsg=m;setTimeout(()=>this.toastMsg='',3000)}
+};
+}
+document.addEventListener('alpine:initialized',()=>lucide.createIcons());
+</script>
+</body>
+</html>
